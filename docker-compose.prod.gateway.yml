@@ -1,0 +1,68 @@
+services:
+  gateway:
+    container_name: ${GATEWAY_CONTAINER_NAME}
+
+    image: ${GITLAB_REGISTRY}/${GATEWAY_DOCKER_IMAGE}:${GATEWAY_PIPELINE_NUMBER}
+
+    expose:
+      - "${APP_PORT}"
+
+    environment:
+      - APP_PORT=${APP_PORT}
+      - HTTP_TIMEOUT=${HTTP_TIMEOUT}
+      - HTTP_MAX_REDIRECTS=${HTTP_MAX_REDIRECTS}
+
+      - DB_NAME=${DB_NAME}
+      - DB_HOST=postgres
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_KEY_NAME_BASE=${REDIS_KEY_NAME_BASE}
+
+      - RMQ_MAINTAIN_PERIOD=${RMQ_MAINTAIN_PERIOD}
+      - RMQ_MESSAGE_EXPIRATION=${RMQ_MAINTAIN_PERIOD}
+      - RMQ_HOST=rabbitmq
+      - RMQ_PORT=${RMQ_PORT}
+      - RMQ_USER=${RMQ_USER}
+      - RMQ_PASSWORD=${RMQ_PASSWORD}
+
+      - USERS_HOSTNAME=users
+      - PAYMENTS_MAINNET_HOSTNAME=payments-mainnet
+      - PAYMENTS_TESTNET_HOSTNAME=payments-testnet
+      - PAYMENTS_MAINNET_AUTO_DEPOSIT_HOSTNAME=payments-mainnet-auto-deposit
+      - PAYMENTS_TESTNET_AUTO_DEPOSIT_HOSTNAME=payments-testnet-auto-deposit
+      - CREDITS_HOSTNAME=credits
+      - LOTTO_HOSTNAME=lotto
+      - UNDER_OVER_HOSTNAME=under-over
+      - EVEN_ODD_HOSTNAME=even-odd
+
+      - USERS_APP_PORT=${USERS_APP_PORT}
+      - PAYMENTS_MAINNET_APP_PORT=${PAYMENTS_MAINNET_APP_PORT}
+      - PAYMENTS_MAINNET_AUTO_DEPOSIT_APP_PORT=${PAYMENTS_MAINNET_AUTO_DEPOSIT_APP_PORT}
+      - PAYMENTS_TESTNET_APP_PORT=${PAYMENTS_TESTNET_APP_PORT}
+      - PAYMENTS_TESTNET_AUTO_DEPOSIT_APP_PORT=${PAYMENTS_TESTNET_AUTO_DEPOSIT_APP_PORT}
+      - CREDITS_APP_PORT=${CREDITS_APP_PORT}
+      - LOTTO_APP_PORT=${LOTTO_APP_PORT}
+      - UNDER_OVER_APP_PORT=${UNDER_OVER_APP_PORT}
+      - EVEN_ODD_APP_PORT=${EVEN_ODD_APP_PORT}
+
+      - OAUTH_GOOGLE_ID=${OAUTH_GOOGLE_ID}
+      - OAUTH_GOOGLE_SECRET=${OAUTH_GOOGLE_SECRET}
+      - DOMAIN=${DOMAIN}
+      - FE_DOMAIN=${FE_DOMAIN}
+
+      - BUILD_DATASOURCE_PATH_GATEWAY=${BUILD_DATASOURCE_PATH_GATEWAY}
+
+    restart: always
+    networks:
+      - staging
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  staging:
+    external: true

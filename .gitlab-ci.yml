@@ -1,0 +1,140 @@
+stages:
+  - build
+  - deploy
+  - migrate
+
+variables:
+  DOCKER_TLS_CERTDIR: ''
+  DOCKER_DRIVER: overlay2
+  APP_PORT: $GATEWAY_APP_PORT
+  DB_NAME_GATEWAY: gateway_db_which_never_user
+  REDIS_KEY_NAME_BASE: $GATEWAY_REDIS_KEY_NAME_BASE
+  HTTP_TIMEOUT: 10000
+  HTTP_MAX_REDIRECTS: 5
+  DB_PORT: 5432
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  RMQ_MAINTAIN_PERIOD: 10
+  RMQ_MESSAGE_EXPIRATION: 10
+  RMQ_HOST: rabbitmq
+  RMQ_PORT: 5672
+
+image: docker:27.0.3
+
+services:
+  - name: docker:27.0.3-dind
+    alias: docker
+
+build:
+  stage: build
+  image: alpine:latest
+  before_script:
+    - apk update
+    - apk add --no-cache docker
+  script:
+    - echo $GITLAB_ACCESS_TOKEN | docker login $GITLAB_REGISTRY --username gitlab-ci-token --password-stdin
+    - docker build --file Dockerfile -t $GITLAB_REGISTRY/$GATEWAY_DOCKER_IMAGE:$GATEWAY_PIPELINE_NUMBER .
+    - docker tag $GITLAB_REGISTRY/$GATEWAY_DOCKER_IMAGE:$GATEWAY_PIPELINE_NUMBER $GITLAB_REGISTRY/$GATEWAY_DOCKER_IMAGE:$GATEWAY_PIPELINE_NUMBER
+    - docker push $GITLAB_REGISTRY/$GATEWAY_DOCKER_IMAGE:$GATEWAY_PIPELINE_NUMBER
+  after_script:
+    - rm -rf /usr/local/share/.cache
+    - rm -rf /tmp/*                   
+  tags:
+    - be1
+
+# deploy:
+#   stage: deploy
+#   image: alpine:latest
+#   before_script:
+#     - apk update
+#     - apk add --no-cache openssh-client
+#   script:
+#     - mkdir -p ~/.ssh
+#     - echo "$SSH_PRIV_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+#     - chmod 600 ~/.ssh/id_rsa
+#     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+#     - >
+#       ssh -i ~/.ssh/id_rsa -p $SSH_PORT -T -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "
+#       cd /var/$SSH_DEPLOY_DIR &&
+#       echo $GITLAB_ACCESS_TOKEN | docker login $GITLAB_REGISTRY --username gitlab-ci-token --password-stdin &&
+
+#       export GITLAB_REGISTRY=$GITLAB_REGISTRY &&
+#       export GATEWAY_DOCKER_IMAGE=$GATEWAY_DOCKER_IMAGE &&
+#       export GATEWAY_PIPELINE_NUMBER=$GATEWAY_PIPELINE_NUMBER &&
+#       export DOMAIN=$DOMAIN &&
+#       export FE_DOMAIN=$FE_DOMAIN &&
+
+#       export APP_PORT=$APP_PORT && 
+#       export HTTP_TIMEOUT=$HTTP_TIMEOUT && 
+#       export HTTP_MAX_REDIRECTS=$HTTP_MAX_REDIRECTS && 
+
+#       export DB_NAME=$DB_NAME_GATEWAY && 
+#       export DB_HOST=postgres && 
+#       export DB_PORT=$DB_PORT && 
+#       export DB_USER=$DB_USER && 
+#       export DB_PASS=$DB_PASS && 
+
+#       export REDIS_HOST=redis && 
+#       export REDIS_PORT=$REDIS_PORT && 
+#       export REDIS_PASSWORD=$REDIS_PASSWORD && 
+#       export REDIS_KEY_NAME_BASE=$REDIS_KEY_NAME_BASE && 
+
+#       export RMQ_MAINTAIN_PERIOD=$RMQ_MAINTAIN_PERIOD && 
+#       export RMQ_MESSAGE_EXPIRATION=$RMQ_MAINTAIN_PERIOD && 
+#       export RMQ_HOST=rabbitmq && 
+#       export RMQ_PORT=$RMQ_PORT && 
+#       export RMQ_USER=$RMQ_USER && 
+#       export RMQ_PASSWORD=$RMQ_PASSWORD && 
+
+#       export USERS_HOSTNAME=users && 
+#       export PAYMENTS_MAINNET_HOSTNAME=payments-mainnet && 
+#       export PAYMENTS_TESTNET_HOSTNAME=payments-testnet && 
+#       export PAYMENTS_MAINNET_AUTO_DEPOSIT_HOSTNAME=payments-mainnet-auto-deposit && 
+#       export PAYMENTS_TESTNET_AUTO_DEPOSIT_HOSTNAME=payments-testnet-auto-deposit && 
+#       export CREDITS_HOSTNAME=credits && 
+#       export LOTTO_HOSTNAME=lotto && 
+#       export UNDER_OVER_HOSTNAME=under-over && 
+#       export EVEN_ODD_HOSTNAME=even-odd && 
+
+#       export USERS_APP_PORT=$USERS_APP_PORT && 
+#       export PAYMENTS_MAINNET_APP_PORT=$PAYMENTS_MAINNET_APP_PORT && 
+#       export PAYMENTS_MAINNET_AUTO_DEPOSIT_APP_PORT=$PAYMENTS_MAINNET_AUTO_DEPOSIT_APP_PORT && 
+#       export PAYMENTS_TESTNET_APP_PORT=$PAYMENTS_TESTNET_APP_PORT && 
+#       export PAYMENTS_TESTNET_AUTO_DEPOSIT_APP_PORT=$PAYMENTS_TESTNET_AUTO_DEPOSIT_APP_PORT && 
+#       export CREDITS_APP_PORT=$CREDITS_APP_PORT && 
+#       export LOTTO_APP_PORT=$LOTTO_APP_PORT && 
+#       export UNDER_OVER_APP_PORT=$UNDER_OVER_APP_PORT && 
+#       export EVEN_ODD_APP_PORT=$EVEN_ODD_APP_PORT && 
+
+#       export OAUTH_GOOGLE_ID=$OAUTH_GOOGLE_ID && 
+#       export OAUTH_GOOGLE_SECRET=$OAUTH_GOOGLE_SECRET &&
+
+#       export BUILD_DATASOURCE_PATH_GATEWAY=${BUILD_DATASOURCE_PATH_GATEWAY} &&
+#       export GATEWAY_CONTAINER_NAME=$GATEWAY_CONTAINER_NAME &&
+
+#       docker-compose -f docker-compose.prod.gateway.yml pull && 
+#       docker-compose -f docker-compose.prod.gateway.yml up -d --force-recreate &&
+#       echo 'Gateway container started version ${GATEWAY_PIPELINE_NUMBER}' "
+#   environment:
+#     name: staging
+#   tags:
+#     - be1
+
+# migrate:
+#   stage: migrate
+#   image: alpine:latest
+#   before_script:
+#     - apk update
+#     - apk add --no-cache openssh-client
+#   script:
+#     - mkdir -p ~/.ssh
+#     - echo "$SSH_PRIV_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+#     - chmod 600 ~/.ssh/id_rsa
+#     - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+#     - >
+#       ssh -i ~/.ssh/id_rsa -p $SSH_PORT -T -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "
+#       cd /var/$SSH_DEPLOY_DIR &&
+#       docker exec $GATEWAY_CONTAINER_NAME bash -c 'npx typeorm migration:run -d \$BUILD_DATASOURCE_PATH_GATEWAY' &&
+#       docker restart $GATEWAY_CONTAINER_NAME"
+#   tags:
+#     - be1

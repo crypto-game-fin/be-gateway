@@ -1,0 +1,22 @@
+# USERS_HOSTNAME=users
+# PAYMENTS_MAINNET_HOSTNAME=payments-mainnet
+# PAYMENTS_TESTNET_HOSTNAME=payments-testnet
+# PAYMENTS_MAINNET_AUTO_DEPOSIT_HOSTNAME=payments-mainnet-auto-deposit
+# PAYMENTS_TESTNET_AUTO_DEPOSIT_HOSTNAME=payments-testnet-auto-deposit
+# CREDITS_HOSTNAME=credits
+# LOTTO_HOSTNAME=lotto
+# UNDER_OVER_HOSTNAME=under-over
+# EVEN_ODD_HOSTNAME=even-odd
+
+# USERS_APP_PORT=3001
+# PAYMENTS_MAINNET_APP_PORT=3002
+# PAYMENTS_MAINNET_AUTO_DEPOSIT_APP_PORT=4002
+# PAYMENTS_TESTNET_APP_PORT=3003
+# PAYMENTS_TESTNET_AUTO_DEPOSIT_APP_PORT=4003
+# CREDITS_APP_PORT=3004
+# LOTTO_APP_PORT=3005
+# UNDER_OVER_APP_PORT=3006
+# EVEN_ODD_APP_PORT=3007
+
+khi chạy trong docker local hoặc server thì đều dùng tên services trong network để làm host
+khi chạy từ source thì host đều là localhost hết
